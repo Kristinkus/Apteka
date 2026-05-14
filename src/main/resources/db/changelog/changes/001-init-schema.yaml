@@ -1,0 +1,100 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-core-tables
+      author: cursor
+      changes:
+        - createTable:
+            tableName: roles
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: name, type: VARCHAR(20), constraints: {nullable: false, unique: true}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: users
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: email, type: VARCHAR(255), constraints: {nullable: false, unique: true}}
+              - column: {name: password_hash, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: full_name, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: user_roles
+            columns:
+              - column: {name: user_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: role_id, type: BIGINT, constraints: {nullable: false}}
+        - addPrimaryKey:
+            tableName: user_roles
+            columnNames: user_id, role_id
+            constraintName: pk_user_roles
+        - createTable:
+            tableName: pharmacies
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: name, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: address, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: phone, type: VARCHAR(50), constraints: {nullable: false}}
+              - column: {name: latitude, type: DOUBLE PRECISION, constraints: {nullable: false}}
+              - column: {name: longitude, type: DOUBLE PRECISION, constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: drugs
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: trade_name, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: active_ingredient, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: form, type: VARCHAR(100), constraints: {nullable: false}}
+              - column: {name: dosage, type: VARCHAR(100), constraints: {nullable: false}}
+              - column: {name: manufacturer, type: VARCHAR(255), constraints: {nullable: false}}
+              - column: {name: prescription_required, type: BOOLEAN, constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: stock_items
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: pharmacy_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: drug_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: price, type: DECIMAL(10,2), constraints: {nullable: false}}
+              - column: {name: quantity, type: INT, constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: orders
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: user_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: pharmacy_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: status, type: VARCHAR(30), constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: order_items
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: order_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: stock_item_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: quantity, type: INT, constraints: {nullable: false}}
+              - column: {name: item_price, type: DECIMAL(10,2), constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - createTable:
+            tableName: refresh_tokens
+            columns:
+              - column: {name: id, type: BIGSERIAL, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: user_id, type: BIGINT, constraints: {nullable: false}}
+              - column: {name: token, type: VARCHAR(255), constraints: {nullable: false, unique: true}}
+              - column: {name: expires_at, type: TIMESTAMP WITH TIME ZONE, constraints: {nullable: false}}
+              - column: {name: created_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+              - column: {name: updated_at, type: TIMESTAMP WITH TIME ZONE, defaultValueComputed: CURRENT_TIMESTAMP}
+        - addForeignKeyConstraint: {baseTableName: user_roles, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, constraintName: fk_user_roles_users}
+        - addForeignKeyConstraint: {baseTableName: user_roles, baseColumnNames: role_id, referencedTableName: roles, referencedColumnNames: id, constraintName: fk_user_roles_roles}
+        - addForeignKeyConstraint: {baseTableName: stock_items, baseColumnNames: pharmacy_id, referencedTableName: pharmacies, referencedColumnNames: id, constraintName: fk_stock_pharmacy}
+        - addForeignKeyConstraint: {baseTableName: stock_items, baseColumnNames: drug_id, referencedTableName: drugs, referencedColumnNames: id, constraintName: fk_stock_drug}
+        - addForeignKeyConstraint: {baseTableName: orders, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, constraintName: fk_orders_user}
+        - addForeignKeyConstraint: {baseTableName: orders, baseColumnNames: pharmacy_id, referencedTableName: pharmacies, referencedColumnNames: id, constraintName: fk_orders_pharmacy}
+        - addForeignKeyConstraint: {baseTableName: order_items, baseColumnNames: order_id, referencedTableName: orders, referencedColumnNames: id, constraintName: fk_order_items_order}
+        - addForeignKeyConstraint: {baseTableName: order_items, baseColumnNames: stock_item_id, referencedTableName: stock_items, referencedColumnNames: id, constraintName: fk_order_items_stock}
+        - addForeignKeyConstraint: {baseTableName: refresh_tokens, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, constraintName: fk_refresh_tokens_user}

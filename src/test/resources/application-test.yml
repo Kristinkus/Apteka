@@ -1,0 +1,27 @@
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test
+            client-secret: test
+
+app:
+  jwt:
+    secret: testsecretsecretsecretsecretsecretsecretsecret
+    access-expiration-minutes: 30
+    refresh-expiration-days: 14
+  yandex:
+    api-key: demo
+  frontend-url: http://localhost

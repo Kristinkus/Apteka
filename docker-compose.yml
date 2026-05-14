@@ -1,0 +1,79 @@
+services:
+  postgres:
+    networks:
+      - apteka
+    image: postgres:16
+    environment:
+      POSTGRES_DB: apteka
+      POSTGRES_USER: apteka
+      POSTGRES_PASSWORD: apteka
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apteka -d apteka"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    networks:
+      - apteka
+    image: redis:7
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    networks:
+      - apteka
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/apteka
+      FRONTEND_URL: http://localhost
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Router API Яндекса: без ключа в контейнере подставится default из application.yml (demo → только Haversine)
+      YANDEX_API_KEY: ${YANDEX_API_KEY:-}
+      YANDEX_ROUTING_MODE: ${YANDEX_ROUTING_MODE:-driving}
+      SPRING_DATASOURCE_USERNAME: apteka
+      SPRING_DATASOURCE_PASSWORD: apteka
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  frontend:
+    networks:
+      - apteka
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ""
+        VITE_GOOGLE_OAUTH_ENABLED: ${VITE_GOOGLE_OAUTH_ENABLED:-false}
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  apteka:
+    driver: bridge

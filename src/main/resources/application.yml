@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: apteka-backend
+  cache:
+    type: redis
+  datasource:
+    url: jdbc:postgresql://localhost:5432/apteka
+    username: apteka
+    password: apteka
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+  data:
+    redis:
+      host: localhost
+      port: 6380
+  # OAuth2 Google — OAuth2Config при непустом GOOGLE_CLIENT_ID. В Google Console добавьте Authorized redirect URIs:
+  #   http://localhost:5173/login/oauth2/code/google  (Vite dev)
+  #   http://localhost/login/oauth2/code/google       (docker: nginx → backend, порт 80)
+  #   http://localhost:8082/login/oauth2/code/google  (если бэкенд открывают напрямую без FRONTEND_URL)
+server:
+  port: 8080
+  forward-headers-strategy: native
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:secretsecretsecretsecretsecretsecret}
+    access-expiration-minutes: 30
+    refresh-expiration-days: 14
+  yandex:
+    api-key: ${YANDEX_API_KEY:demo}
+    # Режим Router API: driving (как в навигаторе Яндекса), walking, bicycle, scooter, transit
+    routing-mode: ${YANDEX_ROUTING_MODE:driving}
+  # База SPA для редиректа с JWT после Google; при dev через Vite чаще берётся из Host запроса (см. FrontendRedirectBaseResolver).
+  frontend-url: ${FRONTEND_URL:http://localhost:80}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

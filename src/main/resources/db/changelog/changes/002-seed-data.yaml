@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-data
+      author: cursor
+      changes:
+        - insert: {tableName: roles, columns: [{column: {name: name, value: USER}}]}
+        - insert: {tableName: roles, columns: [{column: {name: name, value: ADMIN}}]}
+        - insert:
+            tableName: pharmacies
+            columns:
+              - column: {name: name, value: "Аптека 1"}
+              - column: {name: address, value: "Минск, пр. Победителей, 1"}
+              - column: {name: phone, value: "+375291111111"}
+              - column: {name: latitude, valueNumeric: 53.90454}
+              - column: {name: longitude, valueNumeric: 27.56152}
+        - insert:
+            tableName: pharmacies
+            columns:
+              - column: {name: name, value: "Аптека 2"}
+              - column: {name: address, value: "Минск, ул. Сурганова, 10"}
+              - column: {name: phone, value: "+375292222222"}
+              - column: {name: latitude, valueNumeric: 53.92713}
+              - column: {name: longitude, valueNumeric: 27.60513}
+        - insert:
+            tableName: drugs
+            columns:
+              - column: {name: trade_name, value: "Нурофен"}
+              - column: {name: active_ingredient, value: "Ибупрофен"}
+              - column: {name: form, value: "Таблетки"}
+              - column: {name: dosage, value: "200 мг"}
+              - column: {name: manufacturer, value: "Reckitt"}
+              - column: {name: prescription_required, valueBoolean: false}
+        - insert:
+            tableName: drugs
+            columns:
+              - column: {name: trade_name, value: "Амоксиклав"}
+              - column: {name: active_ingredient, value: "Амоксициллин"}
+              - column: {name: form, value: "Таблетки"}
+              - column: {name: dosage, value: "625 мг"}
+              - column: {name: manufacturer, value: "Sandoz"}
+              - column: {name: prescription_required, valueBoolean: true}
+        - insert:
+            tableName: stock_items
+            columns:
+              - column: {name: pharmacy_id, valueNumeric: 1}
+              - column: {name: drug_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 9.99}
+              - column: {name: quantity, valueNumeric: 50}
+        - insert:
+            tableName: stock_items
+            columns:
+              - column: {name: pharmacy_id, valueNumeric: 2}
+              - column: {name: drug_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 8.49}
+              - column: {name: quantity, valueNumeric: 25}

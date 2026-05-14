@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph FE["Frontend React TypeScript"]
+        FE1[SPA]
+        ZUSTAND[Zustand]
+        AXIOS[Axios]
+        FE1 --> ZUSTAND
+        FE1 --> AXIOS
+    end
+
+    subgraph API["Слой API"]
+        AC[AuthController]
+        PC[PublicCatalogController]
+        UC[UserController]
+        PHC[PharmacyController]
+        ADC[AdminController]
+    end
+
+    subgraph APP["Слой Application"]
+        AS[AuthService]
+        CS[CatalogService]
+        PHS[PharmacyService]
+        GS[GeoService]
+        CF[CompareStrategyFactory]
+    end
+
+    subgraph DOM["Слой Domain"]
+        DM[OrderStatus DeliveryType]
+        EX[NotFoundException BusinessException]
+    end
+
+    subgraph INF["Слой Infrastructure"]
+        JPA[JPA Entities]
+        REPO[Repositories]
+        YANDEX[Yandex API]
+        GITHUB[GitHub API]
+    end
+
+    subgraph DATA["Внешние системы"]
+        PG[(PostgreSQL)]
+        RD[(Redis)]
+    end
+
+    AXIOS --> AC
+    API --> APP
+    APP --> DOM
+    APP --> INF
+    REPO --> PG
+    INF --> RD
+    INF --> YANDEX
+    INF --> GITHUB

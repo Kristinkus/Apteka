@@ -1,0 +1,101 @@
+RedisclassDiagram
+    class BaseEntity {
+        <<abstract>>
+        +Long id
+        +OffsetDateTime createdAt
+        +OffsetDateTime updatedAt
+    }
+
+    class UserEntity {
+        +String email
+        +String passwordHash
+        +String fullName
+        +Set~RoleEntity~ roles
+    }
+
+    class RoleEntity {
+        +RoleType name
+    }
+
+    class PharmacyEntity {
+        +String name
+        +String address
+        +String phone
+        +Double latitude
+        +Double longitude
+    }
+
+    class DrugEntity {
+        +String tradeName
+        +String activeIngredient
+        +String form
+        +String dosage
+        +String manufacturer
+        +Boolean prescriptionRequired
+        +String description
+        +List~DrugCategoryEntity~ categories
+    }
+
+    class DrugCategoryEntity {
+        +String name
+    }
+
+    class StockItemEntity {
+        +PharmacyEntity pharmacy
+        +DrugEntity drug
+        +BigDecimal price
+        +Integer quantity
+    }
+
+    class OrderEntity {
+        +UserEntity user
+        +PharmacyEntity pharmacy
+        +String orderNumber
+        +OrderStatus status
+        +String phone
+        +DeliveryType deliveryType
+    }
+
+    class OrderItemEntity {
+        +OrderEntity order
+        +StockItemEntity stockItem
+        +Integer quantity
+        +BigDecimal itemPrice
+    }
+
+    class PharmacyUserEntity {
+        +UserEntity user
+        +PharmacyEntity pharmacy
+    }
+
+    class RefreshTokenEntity {
+        +UserEntity user
+        +String token
+        +OffsetDateTime expiresAt
+    }
+
+    BaseEntity <|-- UserEntity
+    BaseEntity <|-- RoleEntity
+    BaseEntity <|-- PharmacyEntity
+    BaseEntity <|-- DrugEntity
+    BaseEntity <|-- DrugCategoryEntity
+    BaseEntity <|-- StockItemEntity
+    BaseEntity <|-- OrderEntity
+    BaseEntity <|-- OrderItemEntity
+    BaseEntity <|-- PharmacyUserEntity
+    BaseEntity <|-- RefreshTokenEntity
+
+    UserEntity "1" --> "*" OrderEntity : user
+    UserEntity "1" --> "*" RefreshTokenEntity : user
+    UserEntity "1" --> "*" PharmacyUserEntity : user
+    UserEntity -- RoleEntity : roles M:N
+
+    PharmacyEntity "1" --> "*" OrderEntity : pharmacy
+    PharmacyEntity "1" --> "*" StockItemEntity : pharmacy
+    PharmacyEntity "1" --> "*" PharmacyUserEntity : pharmacy
+
+    DrugEntity -- DrugCategoryEntity : categories M:N
+    DrugEntity "1" --> "*" StockItemEntity : drug
+
+    OrderEntity "1" --> "*" OrderItemEntity : orderItems
+    OrderItemEntity "*" --> "1" StockItemEntity : stockItem
